@@ -1,0 +1,22 @@
+Identity protection Crowdstrike
+
+Brute Force
+_sourceCategory = *crowdstrike*
+| parse "\"eventType\":\"*\"" as eventType
+| parse "\"Name\":\"*\"" as eventName
+| parse "\"Description\":\"*\"" as description
+| parse "\"SourceAccountUpn\":\"*\"" as user
+| parse "\"SourceEndpointHostName\":\"*\"" as host
+| where eventType = "IdpDetectionSummaryEvent"
+| where eventName matches "*Password Brute Force*" or description matches "*Password brute force*"
+| count by user, host, eventName
+| sort by _count desc
+
+Credential Activity
+_sourceCategory = *crowdstrike*
+| parse "\"eventType\":\"*\"" as eventType
+| parse "\"Name\":\"*\"" as eventName
+| where eventType = "IdpDetectionSummaryEvent"
+| where eventName matches "*Password*" or eventName matches "*Credential*"
+| count by eventName
+| sort by _count desc
